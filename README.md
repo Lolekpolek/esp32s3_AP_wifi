@@ -1,82 +1,52 @@
-# ESP32-S3 AP + USB CDC (ESP-IDF)
+# ESP32-S3 AP + USB (ESP-IDF) + HTTP
 
-Gotowy projekt dla **Freenove ESP32-S3 WROOM Board**, który działa lokalnie i równolegle udostępnia:
+Projekt dla **Freenove ESP32-S3 WROOM Board** (100% lokalnie, bez chmury):
 
-- **Wi-Fi Access Point (AP)**
-- **USB CDC (Serial over USB)**
+- ESP32-S3 uruchamia **Wi-Fi AP**.
+- ESP32-S3 udostępnia prosty **HTTP panel** pod `/`.
+- ESP32-S3 wysyła po USB (Serial/JTAG CDC) JSON heartbeat co 1 s.
 
-ESP32-S3 co sekundę wysyła po USB przykładowy JSON:
+## Pliki projektu
 
-```json
-{"temp":25,"hum":60}
-```
+- `CMakeLists.txt`
+- `sdkconfig.defaults`
+- `main/CMakeLists.txt`
+- `main/main.c`
+- `tools/create_project_zip.sh`
 
-## 1. Struktura projektu
+## Domyślna konfiguracja
 
-```text
-.
-├── CMakeLists.txt
-├── sdkconfig.defaults
-├── main
-│   ├── CMakeLists.txt
-│   └── main.c
-└── tools
-    └── create_project_zip.sh
-```
+- SSID: `SIM`
+- Hasło AP: `Lolunia1.`
+- HTTP: `http://192.168.4.1/`
+- USB JSON: `{"heartbeat":N}` co 1 sekundę
 
-## 2. Wymagania
-
-- Debian 13 (lub kompatybilny Linux)
-- ESP-IDF zainstalowany i aktywowany (`export.sh`)
-- Python oraz narzędzia ESP-IDF
-
-Przykład aktywacji środowiska ESP-IDF:
+## Build i flash
 
 ```bash
 source ~/esp/esp-idf/export.sh
-```
-
-## 3. Budowanie i flashowanie
-
-W katalogu projektu:
-
-```bash
 idf.py set-target esp32s3
 idf.py build
 idf.py -p /dev/ttyACM0 flash monitor
 ```
 
-> Port może być inny, np. `/dev/ttyUSB0`.
+## Odbiór JSON po USB
 
-## 4. Zachowanie po uruchomieniu
-
-### Wi-Fi AP
-
-ESP32-S3 tworzy sieć:
-
-- SSID: `ESP32S3-LOCAL-AP`
-- Hasło: `esp32s3pass`
-- Kanał: `6`
-
-Konfigurację można zmienić w `main/main.c`.
-
-### USB CDC
-
-Po podłączeniu USB do miniPC pojawi się urządzenie szeregowe (np. `/dev/ttyACM0`), na którym co sekundę lecą dane JSON.
-
-Podgląd danych:
+Po podłączeniu płytki do miniPC:
 
 ```bash
 cat /dev/ttyACM0
 ```
 
-## 5. Rozbudowa o HTTP server
+## Test HTTP
 
-Projekt jest przygotowany tak, aby łatwo dodać lokalny serwer HTTP (np. `esp_http_server`) działający wewnątrz AP i udostępniający podgląd/sterywanie przez przeglądarkę.
+1. Połącz się z AP ESP32-S3.
+2. Otwórz `http://192.168.4.1/`.
+3. Strona odświeża się co 2 sekundy i pokazuje licznik heartbeat.
 
-## 6. Generowanie kopii projektu i ZIP
+## Automatyczne generowanie projektu i ZIP
 
-Skrypt tworzy kopię projektu i archiwum ZIP:
+Skrypt tworzy komplet plików projektu w `~/esp/<nazwa>` i archiwum ZIP obok katalogu projektu:
 
 ```bash
 ./tools/create_project_zip.sh
@@ -85,14 +55,5 @@ Skrypt tworzy kopię projektu i archiwum ZIP:
 Opcjonalnie:
 
 ```bash
-./tools/create_project_zip.sh nazwa_projektu /ścieżka/docelowa
+./tools/create_project_zip.sh moja_nazwa ~/esp/moja_nazwa
 ```
-
-Wynik domyślnie trafia do katalogu `dist/`.
-
-## 7. Założenia projektu
-
-- 100% lokalnie (bez chmury)
-- Równoczesna praca AP + USB CDC
-- ESP-IDF (pełna kontrola)
-- Plug & play dla dalszej integracji z miniPC
